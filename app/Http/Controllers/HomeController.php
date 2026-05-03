@@ -13,7 +13,7 @@ class HomeController extends Controller
     public function index()
     {
         $hero_news = Berita::latest()->take(4)->get();
-        $latest_news = Berita::latest()->skip(4)->take(4)->get();
+        $latest_news = Berita::latest()->take(8)->get();
         $categories = Kategori::all();
         $pengaturan = Pengaturan::first();
         $iklan = Iklan::where('status', 'Aktif')->inRandomOrder()->first();

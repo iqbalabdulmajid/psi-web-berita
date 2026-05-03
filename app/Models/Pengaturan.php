@@ -11,7 +11,7 @@ class Pengaturan extends Model
 
     protected $table = 'pengaturans';
     protected $fillable = [
-        'site_name', 'logo_url', 'site_description', 
+        'site_name', 'logo_url', 'logo_image', 'site_icon', 'site_description', 
         'about_profile', 'about_vision', 'about_mission', 
         'socmed_facebook', 'socmed_instagram', 'socmed_twitter', 'socmed_youtube'
     ];

@@ -14,11 +14,13 @@ use App\Http\Controllers\Admin\GaleriController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\IklanController;
 use App\Http\Controllers\Admin\PengaturanController;
+use App\Http\Controllers\Admin\PesanController;
 
 // Public Pages
 Route::get('/', [HomeController::class, 'index']);
 Route::get('/about', [PageController::class, 'about']);
 Route::get('/kontak', [PageController::class, 'contact']);
+Route::post('/kontak', [PageController::class, 'submitContact']);
 Route::get('/news', [NewsController::class, 'index']);
 Route::get('/news/{id}', [NewsController::class, 'show']);
 Route::get('/kegiatan', [KegiatanPublicController::class, 'index']);
@@ -43,5 +45,10 @@ Route::prefix('admin')->middleware(\App\Http\Middleware\AdminAuth::class)->group
     // Pengaturan
     Route::get('pengaturan', [PengaturanController::class, 'index']);
     Route::post('pengaturan', [PengaturanController::class, 'update']);
+
+    // Pesan Masuk
+    Route::get('pesan', [PesanController::class, 'index']);
+    Route::get('pesan/{pesan}', [PesanController::class, 'show']);
+    Route::delete('pesan/{pesan}', [PesanController::class, 'destroy']);
 });
 

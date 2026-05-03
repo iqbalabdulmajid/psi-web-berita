@@ -10,5 +10,10 @@ class Kategori extends Model
     use HasFactory;
 
     protected $table = 'kategoris';
-    protected $fillable = ['title', 'icon'];
+    protected $fillable = ['title', 'icon', 'image_icon'];
+
+    public function beritas()
+    {
+        return $this->hasMany(Berita::class);
+    }
 }

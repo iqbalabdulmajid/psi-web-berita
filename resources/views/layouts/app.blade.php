@@ -4,7 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'PSI Sulawesi Tengah')</title>
+    <title>@yield('title', $global_pengaturan->site_name ?? 'PSI Sulawesi Tengah')</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="@yield('meta_description', $global_pengaturan->site_description ?? 'Portal berita resmi DPW Partai Solidaritas Indonesia (PSI) Sulawesi Tengah.')">
+    <meta name="keywords" content="PSI, PSI Sulteng, Partai Solidaritas Indonesia, Sulawesi Tengah, Berita Politik, Kaesang Pangarep">
+    <meta name="author" content="PSI Sulawesi Tengah">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', $global_pengaturan->site_name ?? 'PSI Sulawesi Tengah')">
+    <meta property="og:description" content="@yield('meta_description', $global_pengaturan->site_description ?? 'Portal berita resmi DPW Partai Solidaritas Indonesia (PSI) Sulawesi Tengah.')">
+    <meta property="og:image" content="@yield('meta_image', $global_pengaturan->logo_url ?? asset('images/logo-psi.png'))">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ url()->current() }}">
+    <meta property="twitter:title" content="@yield('title', $global_pengaturan->site_name ?? 'PSI Sulawesi Tengah')">
+    <meta property="twitter:description" content="@yield('meta_description', $global_pengaturan->site_description ?? 'Portal berita resmi DPW Partai Solidaritas Indonesia (PSI) Sulawesi Tengah.')">
+    <meta property="twitter:image" content="@yield('meta_image', $global_pengaturan->logo_url ?? asset('images/logo-psi.png'))">
+
+    <!-- Favicon -->
+    @if($global_pengaturan && $global_pengaturan->site_icon)
+        <link rel="icon" type="image/png" href="{{ asset('storage/' . $global_pengaturan->site_icon) }}">
+    @endif
     <!-- Tailwind CSS (Offline Generated) -->
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
     <!-- SweetAlert2 -->
@@ -17,7 +42,7 @@
     <!-- Page Loader -->
     <div id="page-loader"
         class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center transition-opacity duration-300">
-        <!-- Logo Image (Will pulse) -->
+        <!-- Logo Image (Original) -->
         <img src="{{ asset('images/logo-loader.png') }}" alt="PSI Loading..."
             class="h-32 w-auto animate-pulse mb-6 object-contain"
             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Partai_Solidaritas_Indonesia_logo.svg/1200px-Partai_Solidaritas_Indonesia_logo.svg.png'">
@@ -31,17 +56,21 @@
 
     <!-- Script to handle page transition loader -->
     <script>
-        // Hide loader when page finishes loading
-        window.addEventListener('load', function () {
+        function hideLoader() {
             const loader = document.getElementById('page-loader');
-            // Small delay so it doesn't flash too fast on fast connections
-            setTimeout(() => {
+            if (loader.style.display !== 'none') {
                 loader.classList.add('opacity-0');
                 setTimeout(() => {
                     loader.style.display = 'none';
-                }, 300); // match transition duration
-            }, 300);
-        });
+                }, 300);
+            }
+        }
+
+        // Hide loader when page finishes loading
+        window.addEventListener('load', hideLoader);
+
+        // Safety Timeout: Paksa tutup loading setelah 3 detik jika load event kelamaan
+        setTimeout(hideLoader, 3000);
 
         // Show loader when clicking links to transition to another page
         document.addEventListener('DOMContentLoaded', () => {
@@ -68,8 +97,19 @@
         <div class="container mx-auto px-4 max-w-6xl">
             <div id="navbar-container" class="flex justify-between items-center py-4 transition-all duration-300">
                 <a href="{{ url('/') }}" class="flex items-center shrink">
-                    <img id="navbar-logo" src="{{ asset('images/logo-psi.png') }}" alt="PSI Logo"
-                        class="h-16 w-auto max-w-[65vw] object-contain mr-2 transition-all duration-300">
+                    @php
+                        $navLogo = asset('images/logo-psi.png');
+                        if($global_pengaturan) {
+                            if($global_pengaturan->logo_image) {
+                                $navLogo = asset('storage/' . $global_pengaturan->logo_image);
+                            } elseif($global_pengaturan->logo_url) {
+                                $navLogo = $global_pengaturan->logo_url;
+                            }
+                        }
+                    @endphp
+                    <img id="navbar-logo" src="{{ $navLogo }}" alt="PSI Logo"
+                        class="h-16 w-auto max-w-[65vw] object-contain mr-2 transition-all duration-300"
+                        onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Partai_Solidaritas_Indonesia_logo.svg/1200px-Partai_Solidaritas_Indonesia_logo.svg.png'">
                 </a>
 
                 <!-- Desktop Menu -->
@@ -80,18 +120,19 @@
                         class="hover:text-psi-red transition {{ request()->is('about') ? 'text-psi-red' : '' }}">TENTANG
                         KAMI</a>
                     <a href="{{ url('/news') }}"
-                        class="hover:text-psi-red transition {{ request()->is('news*') ? 'text-psi-red' : '' }}">BERITA</a>
+                        class="hover:text-psi-red transition {{ request()->is('news*') ? 'text-psi-red' : '' }}">KATEGORI</a>
                     <a href="{{ url('/kegiatan') }}"
                         class="hover:text-psi-red transition {{ request()->is('kegiatan') ? 'text-psi-red' : '' }}">KEGIATAN</a>
                     <a href="{{ url('/kontak') }}"
                         class="hover:text-psi-red transition {{ request()->is('kontak') ? 'text-psi-red' : '' }}">KONTAK</a>
-                    <a href="#" class="bg-psi-red text-white p-2 rounded hover:bg-psi-dark transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </a>
+                    <form action="{{ url('/news') }}" method="GET" class="relative flex items-center group">
+                        <input type="text" name="search" placeholder="Cari berita..." value="{{ request('search') }}" class="pl-4 pr-10 py-1.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-psi-red transition-all w-32 focus:w-48 bg-gray-50 focus:bg-white" required>
+                        <button type="submit" class="absolute bg-psi-red text-white rounded-full hover:bg-psi-dark transition flex items-center justify-center" style="right: 5px; top: 50%; transform: translateY(-50%); height: 26px; width: 26px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" style="height: 14px; width: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Mobile Menu Button -->
@@ -118,11 +159,20 @@
                     class="hover:text-psi-red transition {{ request()->is('about') ? 'text-psi-red' : '' }}">TENTANG
                     KAMI</a>
                 <a href="{{ url('/news') }}"
-                    class="hover:text-psi-red transition {{ request()->is('news*') ? 'text-psi-red' : '' }}">BERITA</a>
+                    class="hover:text-psi-red transition {{ request()->is('news*') ? 'text-psi-red' : '' }}">KATEGORI</a>
                 <a href="{{ url('/kegiatan') }}"
                     class="hover:text-psi-red transition {{ request()->is('kegiatan') ? 'text-psi-red' : '' }}">KEGIATAN</a>
                 <a href="{{ url('/kontak') }}"
                     class="hover:text-psi-red transition {{ request()->is('kontak') ? 'text-psi-red' : '' }}">KONTAK</a>
+                
+                <form action="{{ url('/news') }}" method="GET" class="relative flex items-center mt-2">
+                    <input type="text" name="search" placeholder="Cari berita..." value="{{ request('search') }}" class="w-full pl-4 pr-12 py-2 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-psi-red bg-gray-50" required>
+                    <button type="submit" class="absolute bg-psi-red text-white rounded-full hover:bg-psi-dark transition flex items-center justify-center" style="right: 6px; top: 50%; transform: translateY(-50%); height: 30px; width: 30px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" style="height: 16px; width: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                </form>
             </div>
         </div>
     </nav>
@@ -138,8 +188,19 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div class="md:col-span-2">
                     <div class="flex items-center mb-4">
-                        <img src="{{ $global_pengaturan->logo_url ?? asset('images/logo-psi.png') }}" alt="PSI Logo"
-                            class="h-10 bg-white p-1 rounded mr-3">
+                        @php
+                            $footerLogo = asset('images/logo-psi.png');
+                            if($global_pengaturan) {
+                                if($global_pengaturan->logo_image) {
+                                    $footerLogo = asset('storage/' . $global_pengaturan->logo_image);
+                                } elseif($global_pengaturan->logo_url) {
+                                    $footerLogo = $global_pengaturan->logo_url;
+                                }
+                            }
+                        @endphp
+                        <img src="{{ $footerLogo }}" alt="PSI Logo"
+                            class="h-10 bg-white p-1 rounded mr-3"
+                            onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Partai_Solidaritas_Indonesia_logo.svg/1200px-Partai_Solidaritas_Indonesia_logo.svg.png'">
                         <h3 class="font-bold text-lg leading-tight">{{ $global_pengaturan->site_name ?? 'Partai Solidaritas Indonesia' }}</h3>
                     </div>
                     <p class="text-sm text-red-100 mb-4 pr-8">PSI hadir untuk politik bersih, transparan, dan berpihak

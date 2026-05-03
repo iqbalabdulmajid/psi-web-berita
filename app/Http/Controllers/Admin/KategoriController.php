@@ -23,9 +23,15 @@ class KategoriController extends Controller
     {
         $request->validate([
             'title' => 'required',
-            'icon' => 'required',
         ]);
-        Kategori::create($request->all());
+
+        $data = $request->all();
+
+        if ($request->hasFile('image_icon')) {
+            $data['image_icon'] = $request->file('image_icon')->store('kategori', 'public');
+        }
+
+        Kategori::create($data);
         return redirect('/admin/kategori')->with('success', 'Kategori berhasil ditambahkan!');
     }
 
@@ -39,10 +45,20 @@ class KategoriController extends Controller
     {
         $request->validate([
             'title' => 'required',
-            'icon' => 'required',
         ]);
+
         $kategori = Kategori::findOrFail($id);
-        $kategori->update($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('image_icon')) {
+            // Hapus ikon lama jika ada
+            if ($kategori->image_icon && \Storage::disk('public')->exists($kategori->image_icon)) {
+                \Storage::disk('public')->delete($kategori->image_icon);
+            }
+            $data['image_icon'] = $request->file('image_icon')->store('kategori', 'public');
+        }
+
+        $kategori->update($data);
         return redirect('/admin/kategori')->with('success', 'Kategori berhasil diupdate!');
     }
 

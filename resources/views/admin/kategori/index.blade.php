@@ -30,8 +30,12 @@
                 @forelse($kategoris as $index => $kategori)
                 <tr class="hover:bg-gray-50 transition">
                     <td class="py-3 px-6 text-center text-gray-500">{{ $index + 1 }}</td>
-                    <td class="py-3 px-6 text-center text-psi-red">
-                        {!! $kategori->icon !!}
+                    <td class="py-3 px-6 text-center text-psi-red flex justify-center">
+                        @if($kategori->image_icon)
+                            <img src="{{ asset('storage/' . $kategori->image_icon) }}" class="w-8 h-8 object-cover rounded shadow-sm">
+                        @else
+                            {!! $kategori->icon !!}
+                        @endif
                     </td>
                     <td class="py-3 px-6">
                         <div class="font-medium text-gray-800">{{ $kategori->title }}</div>

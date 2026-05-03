@@ -12,7 +12,7 @@
 </div>
 
 <div class="bg-white rounded-lg shadow-sm overflow-hidden p-6 max-w-4xl">
-    <form action="{{ url('/admin/kategori') }}" method="POST">
+    <form action="{{ url('/admin/kategori') }}" method="POST" enctype="multipart/form-data">
         @csrf
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -21,12 +21,19 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kategori</label>
                     <input type="text" name="title" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" placeholder="Contoh: Berita Utama" required>
                 </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ikon Gambar (Foto)</label>
+                    <input type="file" name="image_icon" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" accept="image/*">
+                    <p class="text-xs text-gray-400 mt-1">Gunakan foto/ikon jika tidak ingin menggunakan SVG.</p>
+                </div>
             </div>
             
             <div class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Ikon (SVG path atau Class)</label>
-                    <input type="text" name="icon" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" placeholder="<svg>...</svg> atau fa-solid fa-newspaper" required>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ikon SVG (Opsional)</label>
+                    <input type="text" name="icon" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" placeholder="<svg>...</svg>">
+                    <p class="text-xs text-gray-400 mt-1">Kosongkan jika menggunakan ikon gambar di atas.</p>
                 </div>
                 
                 <div class="pt-4">

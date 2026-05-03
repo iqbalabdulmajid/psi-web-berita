@@ -81,38 +81,49 @@
                 <h3 class="text-2xl font-bold mb-2 text-gray-900">Kirim Pesan</h3>
                 <p class="text-gray-500 mb-8">Kami akan segera merespons pesan Anda.</p>
                 
-                <form action="#" method="POST">
+                @if($errors->any())
+                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+                    <ul class="list-disc list-inside text-sm space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
+
+                <form action="{{ url('/kontak') }}" method="POST">
+                    @csrf
                     <div class="space-y-5">
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap <span class="text-psi-red">*</span></label>
-                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="Masukkan nama Anda" required>
+                            <input type="text" name="name" value="{{ old('name') }}" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="Masukkan nama Anda" required>
                         </div>
                         
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Email <span class="text-psi-red">*</span></label>
-                                <input type="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="email@anda.com" required>
+                                <input type="email" name="email" value="{{ old('email') }}" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="email@anda.com" required>
                             </div>
                             <div>
                                 <label class="block text-sm font-semibold text-gray-700 mb-1">No. WhatsApp</label>
-                                <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="0812...">
+                                <input type="text" name="whatsapp" value="{{ old('whatsapp') }}" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="0812...">
                             </div>
                         </div>
 
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1">Subjek <span class="text-psi-red">*</span></label>
-                            <select class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition text-gray-700 bg-white" required>
+                            <select name="subject" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition text-gray-700 bg-white" required>
                                 <option value="">Pilih Subjek...</option>
-                                <option value="pertanyaan">Pertanyaan Umum</option>
-                                <option value="pendaftaran">Pendaftaran Anggota</option>
-                                <option value="pengaduan">Pengaduan Masyarakat</option>
-                                <option value="kerjasama">Kerja Sama / Media</option>
+                                <option value="Pertanyaan Umum" {{ old('subject') == 'Pertanyaan Umum' ? 'selected' : '' }}>Pertanyaan Umum</option>
+                                <option value="Pendaftaran Anggota" {{ old('subject') == 'Pendaftaran Anggota' ? 'selected' : '' }}>Pendaftaran Anggota</option>
+                                <option value="Pengaduan Masyarakat" {{ old('subject') == 'Pengaduan Masyarakat' ? 'selected' : '' }}>Pengaduan Masyarakat</option>
+                                <option value="Kerja Sama / Media" {{ old('subject') == 'Kerja Sama / Media' ? 'selected' : '' }}>Kerja Sama / Media</option>
                             </select>
                         </div>
 
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1">Pesan <span class="text-psi-red">*</span></label>
-                            <textarea rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="Tuliskan pesan Anda di sini..." required></textarea>
+                            <textarea rows="4" name="message" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-psi-red/50 focus:border-psi-red transition" placeholder="Tuliskan pesan Anda di sini..." required>{{ old('message') }}</textarea>
                         </div>
 
                         <button type="submit" class="w-full bg-psi-red hover:bg-psi-dark text-white font-bold py-3.5 px-4 rounded-lg transition duration-300 shadow-md flex justify-center items-center">

@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') - PSI Sulteng</title>
+    <!-- Favicon -->
+    @if($global_pengaturan && $global_pengaturan->site_icon)
+        <link rel="icon" type="image/png" href="{{ asset('storage/' . $global_pengaturan->site_icon) }}">
+    @endif
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
@@ -11,6 +15,45 @@
             theme: { extend: { colors: { psi: { red: '#DA251D', dark: '#9B1B15' } } } }
         }
     </script>
+    <style>
+        /* Custom scrollbar untuk sidebar */
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+        }
+        .sidebar-nav::-webkit-scrollbar-thumb:hover {
+            background: rgba(218, 37, 29, 0.6);
+        }
+        /* Custom scrollbar untuk konten utama */
+        .main-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: #DA251D;
+        }
+        /* Sembunyikan scrollbar default Firefox */
+        .sidebar-nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.15) transparent;
+        }
+        .main-content {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+    </style>
 </head>
 <body class="bg-gray-100 flex h-screen overflow-hidden">
     
@@ -20,7 +63,7 @@
             <span class="text-lg font-bold tracking-wider uppercase text-psi-red">PSI <span class="text-white">Admin</span></span>
         </div>
         
-        <nav class="flex-1 overflow-y-auto py-4">
+        <nav class="sidebar-nav flex-1 overflow-y-auto py-4">
             <ul class="space-y-1">
                 <li>
                     <a href="{{ url('/admin/dashboard') }}" class="flex items-center px-6 py-3 {{ request()->is('admin/dashboard') ? 'bg-psi-red text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white transition' }}">
@@ -64,6 +107,16 @@
                         Manajemen Kategori
                     </a>
                 </li>
+                <li>
+                    <a href="{{ url('/admin/pesan') }}" class="flex items-center px-6 py-3 {{ request()->is('admin/pesan*') ? 'bg-psi-red text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white transition' }}">
+                        <svg class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        Pesan Masuk
+                        @php $unreadCount = \App\Models\Pesan::where('is_read', false)->count(); @endphp
+                        @if($unreadCount > 0)
+                        <span class="ml-auto bg-psi-red text-white text-xs font-bold px-2 py-0.5 rounded-full {{ request()->is('admin/pesan*') ? 'bg-white text-psi-red' : '' }}">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
+                </li>
                 <li class="pt-4 mt-2 border-t border-gray-800">
                     <a href="{{ url('/admin/pengaturan') }}" class="flex items-center px-6 py-3 {{ request()->is('admin/pengaturan*') ? 'bg-psi-red text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white transition' }}">
                         <svg class="w-5 h-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -96,7 +149,7 @@
         </header>
 
         <!-- Content Area -->
-        <div class="flex-1 overflow-y-auto p-6">
+        <div class="main-content flex-1 overflow-y-auto p-6">
             @yield('content')
         </div>
     </main>

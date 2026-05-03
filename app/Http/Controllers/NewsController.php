@@ -11,15 +11,24 @@ class NewsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Berita::latest();
-        
-        if ($request->has('category')) {
+        $query = Berita::with('kategori')->latest();
+
+        if ($request->has('category') && $request->category != '') {
             $query->where('kategori_id', $request->category);
         }
-        
-        $beritas = $query->paginate(9);
-        $categories = Kategori::all();
-        return view('news.index', compact('beritas', 'categories'));
+
+        if ($request->has('search') && $request->search != '') {
+            $query->where(function($q) use ($request) {
+                $q->where('title', 'like', '%' . $request->search . '%')
+                  ->orWhere('content', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $beritas    = $query->paginate(9);
+        $categories = Kategori::withCount('beritas')->get();
+        $activeCategory = $request->category ? Kategori::find($request->category) : null;
+
+        return view('news.index', compact('beritas', 'categories', 'activeCategory'));
     }
 
     public function show($id)

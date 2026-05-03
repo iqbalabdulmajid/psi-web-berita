@@ -101,17 +101,22 @@
     </div>
 
     <!-- Kategori & Banner -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div data-aos="fade-right">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div data-aos="fade-right" class="md:col-span-2">
             <h2 class="text-xl font-bold uppercase border-b-4 border-psi-red pb-2 mb-6 inline-block">Kategori Populer</h2>
-            <!-- TODO: Tambahkan kategori nanti untuk ditampilkan disini nantinya -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
                 @foreach($categories->take(4) as $kategori)
-                <a href="{{ url('/news?category='.$kategori->id) }}" class="border rounded p-4 text-center hover:border-psi-red hover:shadow-md transition group bg-white flex flex-col items-center justify-center">
-                    <div class="w-8 h-8 mb-2 text-gray-400 group-hover:text-psi-red transition flex items-center justify-center">
-                        {!! $kategori->icon !!}
+                <a href="{{ url('/news?category='.$kategori->id) }}" class="group bg-white border border-gray-100 rounded-xl py-8 px-4 text-center shadow-sm hover:shadow-xl hover:border-psi-red transition-all duration-300 flex flex-col items-center justify-center min-h-[150px]">
+                    <div class="w-14 h-14 mb-4 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 group-hover:bg-red-50 group-hover:text-psi-red transition-all duration-300 transform group-hover:-translate-y-1">
+                        @if($kategori->image_icon)
+                            <img src="{{ asset('storage/' . $kategori->image_icon) }}" class="w-10 h-10 object-cover rounded-full">
+                        @else
+                            <div class="w-7 h-7">
+                                {!! $kategori->icon !!}
+                            </div>
+                        @endif
                     </div>
-                    <span class="text-sm font-semibold">{{ $kategori->title }}</span>
+                    <span class="text-sm font-bold text-gray-700 group-hover:text-psi-red tracking-tight leading-tight transition-colors duration-300">{{ $kategori->title }}</span>
                 </a>
                 @endforeach
             </div>
@@ -119,14 +124,21 @@
         <div data-aos="fade-left">
             <h2 class="text-xl font-bold uppercase border-b-4 border-psi-red pb-2 mb-6 inline-block">Sponsor & Iklan</h2>
             @if($iklan)
-            <a href="{{ $iklan->link }}" target="_blank" class="block bg-white rounded overflow-hidden shadow-sm hover:shadow-md transition">
-                <img src="{{ $iklan->image }}" alt="{{ $iklan->name }}" class="w-full h-48 object-cover">
+            <a href="{{ $iklan->link }}" target="_blank" class="block bg-white rounded overflow-hidden shadow-md hover:shadow-lg transition border border-gray-100">
+                <img src="{{ $iklan->image }}" alt="{{ $iklan->name }}" class="w-full h-52 object-cover">
             </a>
             @else
-            <div class="bg-psi-red text-white p-6 rounded text-center h-48 flex flex-col justify-center items-center shadow-md">
-                <img src="{{ $pengaturan->logo_url ?? 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Partai_Solidaritas_Indonesia_logo.svg/120px-Partai_Solidaritas_Indonesia_logo.svg.png' }}" class="h-10 bg-white p-1 rounded mb-2" alt="PSI Logo">
-                <h3 class="font-bold text-xl uppercase mb-1">Selamat & Sukses</h3>
-                <p class="text-sm text-red-100 uppercase">Atas Pelantikan<br>Pengurus PSI Sulteng<br>Periode 2026 - 2031</p>
+            <div class="bg-psi-red text-white p-6 rounded-lg text-center h-52 flex flex-col justify-center items-center shadow-lg border-b-4 border-psi-dark">
+                @php
+                    $fallbackLogo = 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Partai_Solidaritas_Indonesia_logo.svg/120px-Partai_Solidaritas_Indonesia_logo.svg.png';
+                    if($pengaturan) {
+                        if($pengaturan->logo_image) $fallbackLogo = asset('storage/' . $pengaturan->logo_image);
+                        elseif($pengaturan->logo_url) $fallbackLogo = $pengaturan->logo_url;
+                    }
+                @endphp
+                <img src="{{ $fallbackLogo }}" class="h-12 bg-white p-1.5 rounded mb-3" alt="PSI Logo">
+                <h3 class="font-bold text-lg uppercase mb-1 leading-tight">Selamat & Sukses</h3>
+                <p class="text-xs text-red-100 uppercase font-medium">Atas Pelantikan<br>Pengurus PSI Sulteng<br>Periode 2026 - 2031</p>
             </div>
             @endif
         </div>

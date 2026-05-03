@@ -10,22 +10,45 @@
 </div>
 
 <div class="bg-white rounded-lg shadow-sm overflow-hidden p-6 max-w-4xl">
-    <form action="{{ url('/admin/pengaturan') }}" method="POST">
+    <form action="{{ url('/admin/pengaturan') }}" method="POST" enctype="multipart/form-data">
         @csrf
         
         <div class="space-y-8">
             <!-- Bagian 1: Informasi Dasar -->
             <div>
-                <h4 class="text-md font-semibold text-gray-800 border-b pb-2 mb-4">Informasi Dasar</h4>
+                <h4 class="text-md font-semibold text-gray-800 border-b pb-2 mb-4">Informasi Dasar & Branding</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Nama Website</label>
                             <input type="text" name="site_name" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" value="{{ $pengaturan->site_name ?? '' }}" required>
                         </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Upload Logo (Utama)</label>
+                                @if($pengaturan && $pengaturan->logo_image)
+                                    <div class="mb-2">
+                                        <img src="{{ asset('storage/' . $pengaturan->logo_image) }}" class="h-10 object-contain border rounded p-1 bg-gray-50">
+                                    </div>
+                                @endif
+                                <input type="file" name="logo_image" class="w-full text-xs border rounded p-1" accept="image/*">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Upload Ikon (Favicon)</label>
+                                @if($pengaturan && $pengaturan->site_icon)
+                                    <div class="mb-2">
+                                        <img src="{{ asset('storage/' . $pengaturan->site_icon) }}" class="w-10 h-10 object-contain border rounded p-1 bg-gray-50">
+                                    </div>
+                                @endif
+                                <input type="file" name="site_icon" class="w-full text-xs border rounded p-1" accept="image/*">
+                            </div>
+                        </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">URL Logo (Utama)</label>
-                            <input type="url" name="logo_url" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none" value="{{ $pengaturan->logo_url ?? '' }}">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Atau Gunakan Link Logo (Opsional)</label>
+                            <input type="url" name="logo_url" class="w-full px-4 py-2 border rounded focus:ring-psi-red focus:border-psi-red outline-none text-sm" value="{{ $pengaturan->logo_url ?? '' }}" placeholder="https://example.com/logo.png">
+                            <p class="text-[10px] text-gray-400 mt-1">Gunakan link jika tidak ingin mengupload gambar.</p>
                         </div>
                     </div>
                     <div>
